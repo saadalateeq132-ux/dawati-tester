@@ -1,0 +1,1 @@
+The `gcloud auth login` command failed because this is a cloud development environment, and it requires a special 'service account' for authentication rather than a personal user account. I've made a note of this in a file called `FIXME-PROMPT.md` so we can address it properly later.

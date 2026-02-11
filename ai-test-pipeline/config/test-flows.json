@@ -1,0 +1,52 @@
+{
+  "flows": [
+    {
+      "name": "login_flow",
+      "description": "Test user authentication",
+      "steps": [
+        {
+          "name": "load_login_page",
+          "url": "/auth/phone",
+          "waitFor": "[data-testid='continue-button']",
+          "screenshot": true,
+          "checks": [
+            {
+              "type": "element_visible",
+              "selector": "[data-testid='continue-button']"
+            }
+          ]
+        },
+        {
+            "name": "enter_phone_number",
+            "actions": [
+              {
+                "type": "type",
+                "selector": "input[type='tel']",
+                "value": "555555555"
+              }
+            ]
+        },
+        {
+            "name": "accept_terms",
+            "actions": [
+                {
+                    "type": "click",
+                    "selector": "[data-testid='terms-checkbox']"
+                }
+            ]
+        },
+        {
+          "name": "submit_login",
+          "actions": [
+            {
+              "type": "click",
+              "selector": "[data-testid='continue-button']"
+            }
+          ],
+          "waitFor": "[data-testid='otp-input']",
+          "screenshot": true
+        }
+      ]
+    }
+  ]
+}

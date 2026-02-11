@@ -1,52 +1,61 @@
-# To learn more about how to use Nix to configure your environment
-# see: https://developers.google.com/idx/guides/customize-idx-env
-{ pkgs, ... }: {
-  # Which nixpkgs channel to use.
-  channel = "stable-24.05"; # or "unstable"
-  # Use https://search.nixos.org/packages to find packages
+{ pkgs, ... }:
+{
+  channel = "stable-24.05";
+  
+  # Environment variables for Vertex AI and Google Cloud
+  env = {
+    # Replace with your actual Vertex AI API key
+    VERTEX_API_KEY = "your-vertex-api-key-here";
+    # Replace with your Google Cloud project ID
+    PROJECT_ID = "your-gcp-project-id-here";
+    # Existing environment variables from earlier
+    GOOGLE_APPLICATION_CREDENTIALS = "/home/user/dawati-app/firebase-service-account.json";
+    SUPABASE_URL = "YOUR_SUPABASE_URL";
+    SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    # Tell Playwright where to find the browser binaries provided by Nix.
+    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright.driver}/share/playwright";
+  };
+
+  # Install the necessary packages
   packages = [
-    # These are the system-level dependencies required by Playwright to run browsers.
-    pkgs.alsa-lib
-    pkgs.at-spi2-atk
-    pkgs.atk
-    pkgs.cairo
-    pkgs.cups
-    pkgs.dbus
-    pkgs.expat
-    pkgs.fontconfig
-    pkgs.freetype
-    pkgs.gdk-pixbuf
-    pkgs.glib
-    pkgs.gtk3
-    pkgs.nspr
-    pkgs.nss
-    pkgs.pango
-    pkgs.libxcb
-    # Note: X11 packages are located under the 'xorg' attribute set.
-    pkgs.xorg.libX11
-    pkgs.xorg.libXScrnSaver
-    pkgs.xorg.libXcomposite
-    pkgs.xorg.libXcursor
-    pkgs.xorg.libXdamage
-    pkgs.xorg.libXext
-    pkgs.xorg.libXfixes
-    pkgs.xorg.libXi
-    pkgs.xorg.libXrandr
-    pkgs.xorg.libXrender
-    pkgs.xorg.libXtst
+    pkgs.nodejs_20
+    pkgs.watchman
+    pkgs.git
+    pkgs.typescript
+    pkgs.playwright # This package includes the browsers and all necessary dependencies.
   ];
-  # Sets environment variables in the workspace
-  env = {};
+
   idx = {
-    # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
     extensions = [
       "google.gemini-cli-vscode-ide-companion"
     ];
-    # Workspace lifecycle hooks
+
     workspace = {
-      # Runs when a workspace is first created
       onCreate = {
-        default.openFiles = [ ".idx/dev.nix" "README.md" ];
+        "install-root-deps" = "npm install";
+        "install-app-deps" = "npm install --prefix untitled-folder-4";
+        "install-tester-deps" = "npm install --prefix dawati-tester/dawati-tester";
+        # "npx playwright install" is no longer needed as pkgs.playwright handles it.
+      };
+      
+      onStart = {
+        # The preview service will now handle starting the application.
+        "start-testing" = "cd dawati-tester/dawati-tester && npm start";
+      };
+    };
+
+    # Configure a web preview for your application.
+    previews = {
+      enable = true;
+      previews = {
+        web = {
+          # Use the 'web' script from your package.json
+          command = ["npm" "run" "web" "--" "--port" "$PORT"];
+          # Set the working directory to your app's folder
+          cwd = "untitled-folder-4";
+          # Use the web preview manager
+          manager = "web";
+        };
       };
     };
   };

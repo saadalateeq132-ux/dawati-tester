@@ -1,0 +1,25 @@
+{
+  "pipelineRun": {
+    "flows": [
+      {
+        "flow": "login_flow",
+        "attempt": 3,
+        "startTime": "2026-02-11T11:45:38.367Z",
+        "steps": [],
+        "status": "error",
+        "error": "browserType.launch: Failed to launch chromium because executable doesn't exist at /nix/store/4n94wavjadja24n5h4davj8mxwg4cd35-playwright-driver-1.40.0/bin/chromium-browser",
+        "stack": "browserType.launch: Failed to launch chromium because executable doesn't exist at /nix/store/4n94wavjadja24n5h4davj8mxwg4cd35-playwright-driver-1.40.0/bin/chromium-browser\n    at TestRunner.initialize (/home/user/dawati-app/ai-test-pipeline/scripts/01-test-runner.js:62:37)\n    at PipelineOrchestrator.executeFlowWithHealing (/home/user/dawati-app/ai-test-pipeline/scripts/05-pipeline-orchestrator.js:79:24)\n    at PipelineOrchestrator.run (/home/user/dawati-app/ai-test-pipeline/scripts/05-pipeline-orchestrator.js:36:35)",
+        "endTime": "2026-02-11T11:45:38.378Z"
+      }
+    ],
+    "startTime": "2026-02-11T11:45:38.301Z"
+  },
+  "summary": {
+    "totalFlows": 1,
+    "successfulFlows": 0,
+    "failedFlows": 1,
+    "totalAttempts": 3,
+    "duration": "0m 0s"
+  },
+  "recommendations": []
+}
