@@ -4,15 +4,15 @@
       {
         "flow": "login_flow",
         "attempt": 3,
-        "startTime": "2026-02-11T11:45:38.367Z",
+        "startTime": "2026-02-11T12:04:58.232Z",
         "steps": [],
         "status": "error",
-        "error": "browserType.launch: Failed to launch chromium because executable doesn't exist at /nix/store/4n94wavjadja24n5h4davj8mxwg4cd35-playwright-driver-1.40.0/bin/chromium-browser",
-        "stack": "browserType.launch: Failed to launch chromium because executable doesn't exist at /nix/store/4n94wavjadja24n5h4davj8mxwg4cd35-playwright-driver-1.40.0/bin/chromium-browser\n    at TestRunner.initialize (/home/user/dawati-app/ai-test-pipeline/scripts/01-test-runner.js:62:37)\n    at PipelineOrchestrator.executeFlowWithHealing (/home/user/dawati-app/ai-test-pipeline/scripts/05-pipeline-orchestrator.js:79:24)\n    at PipelineOrchestrator.run (/home/user/dawati-app/ai-test-pipeline/scripts/05-pipeline-orchestrator.js:36:35)",
-        "endTime": "2026-02-11T11:45:38.378Z"
+        "error": "browserType.launch: Executable doesn't exist at /nix/store/4n94wavjadja24n5h4davj8mxwg4cd35-playwright-driver-1.40.0/share/playwright/chromium_headless_shell-1208/chrome-headless-shell-linux64/chrome-headless-shell\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝",
+        "stack": "browserType.launch: Executable doesn't exist at /nix/store/4n94wavjadja24n5h4davj8mxwg4cd35-playwright-driver-1.40.0/share/playwright/chromium_headless_shell-1208/chrome-headless-shell-linux64/chrome-headless-shell\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     npx playwright install                                              ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝\n    at TestRunner.initialize (/home/user/dawati-app/ai-test-pipeline/scripts/01-test-runner.js:50:37)\n    at PipelineOrchestrator.executeFlowWithHealing (/home/user/dawati-app/ai-test-pipeline/scripts/05-pipeline-orchestrator.js:79:24)\n    at PipelineOrchestrator.run (/home/user/dawati-app/ai-test-pipeline/scripts/05-pipeline-orchestrator.js:36:35)",
+        "endTime": "2026-02-11T12:04:58.247Z"
       }
     ],
-    "startTime": "2026-02-11T11:45:38.301Z"
+    "startTime": "2026-02-11T12:04:58.133Z"
   },
   "summary": {
     "totalFlows": 1,

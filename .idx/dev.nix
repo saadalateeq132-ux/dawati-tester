@@ -12,8 +12,9 @@
     GOOGLE_APPLICATION_CREDENTIALS = "/home/user/dawati-app/firebase-service-account.json";
     SUPABASE_URL = "YOUR_SUPABASE_URL";
     SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    # Tell Playwright where to find the browser binaries provided by Nix.
-    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright.driver}/share/playwright";
+    # Explicitly set the path to the Nix-provided Chromium browser for Playwright.
+    # This path was found using 'which chromium-browser' and is the most reliable.
+    PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "/nix/store/wsdanhm606q4wzv2y98bxc5hpfbi3sap-idx-builtins/bin/chromium-browser";
   };
 
   # Install the necessary packages
@@ -39,7 +40,6 @@
       };
       
       onStart = {
-        # The preview service will now handle starting the application.
         "start-testing" = "cd dawati-tester/dawati-tester && npm start";
       };
     };
