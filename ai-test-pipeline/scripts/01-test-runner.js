@@ -45,10 +45,14 @@ class TestRunner {
   async initialize() {
     try {
       console.log('Initializing browser...');
-      // With PLAYWRIGHT_BROWSERS_PATH set in the environment, Playwright will
-      // automatically find the Nix-provided browsers.
+      const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+      if (executablePath) {
+        console.log(`Using executable path from Nix: ${executablePath}`);
+      }
+
       this.browser = await chromium.launch({ 
         headless: true,
+        executablePath: executablePath,
         timeout: 30000
       });
       this.page = await this.browser.newPage();

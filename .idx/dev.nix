@@ -1,21 +1,6 @@
 { pkgs, ... }:
 {
   channel = "stable-24.05";
-  
-  # Environment variables for Vertex AI and Google Cloud
-  env = {
-    # Replace with your actual Vertex AI API key
-    VERTEX_API_KEY = "your-vertex-api-key-here";
-    # Replace with your Google Cloud project ID
-    PROJECT_ID = "your-gcp-project-id-here";
-    # Existing environment variables from earlier
-    GOOGLE_APPLICATION_CREDENTIALS = "/home/user/dawati-app/firebase-service-account.json";
-    SUPABASE_URL = "YOUR_SUPABASE_URL";
-    SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    # Explicitly set the path to the Nix-provided Chromium browser for Playwright.
-    # This path was found using 'which chromium-browser' and is the most reliable.
-    PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "/nix/store/wsdanhm606q4wzv2y98bxc5hpfbi3sap-idx-builtins/bin/chromium-browser";
-  };
 
   # Install the necessary packages
   packages = [
@@ -23,8 +8,14 @@
     pkgs.watchman
     pkgs.git
     pkgs.typescript
-    pkgs.playwright # This package includes the browsers and all necessary dependencies.
+    pkgs.playwright         # Provides the Playwright CLI
+    pkgs.playwright-driver  # Provides browsers, driver, and all system dependencies
   ];
+
+  env = {
+    # Configure Playwright to use the browsers provided by Nix.
+    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver}/share/playwright";
+  };
 
   idx = {
     extensions = [
@@ -32,28 +23,29 @@
     ];
 
     workspace = {
+      # These commands run only when the workspace is first created.
       onCreate = {
         "install-root-deps" = "npm install";
         "install-app-deps" = "npm install --prefix untitled-folder-4";
         "install-tester-deps" = "npm install --prefix dawati-tester/dawati-tester";
-        # "npx playwright install" is no longer needed as pkgs.playwright handles it.
       };
       
+      # These commands run every time the workspace starts.
       onStart = {
+        # Start the web server in the background for the E2E tests.
+        "start-app-for-tests" = "cd untitled-folder-4 && npm run web -- --port 8081 &";
+        # Start the testing service.
         "start-testing" = "cd dawati-tester/dawati-tester && npm start";
       };
     };
 
-    # Configure a web preview for your application.
+    # This preview is for the IDE's preview tab.
     previews = {
-      enable = true;
+      enable = true;   # ← FIXED: semicolon, not comma
       previews = {
         web = {
-          # Use the 'web' script from your package.json
           command = ["npm" "run" "web" "--" "--port" "$PORT"];
-          # Set the working directory to your app's folder
           cwd = "untitled-folder-4";
-          # Use the web preview manager
           manager = "web";
         };
       };
