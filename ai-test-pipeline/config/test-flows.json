@@ -36,14 +36,19 @@
             ]
         },
         {
-          "name": "submit_login",
+          "name": "submit_login_and_screenshot",
           "actions": [
             {
               "type": "click",
               "selector": "[data-testid='continue-button']"
             }
           ],
+          "screenshot": true
+        },
+        {
+          "name": "wait_for_otp",
           "waitFor": "[data-testid='otp-input']",
+          "timeout": 15000,
           "screenshot": true
         }
       ]

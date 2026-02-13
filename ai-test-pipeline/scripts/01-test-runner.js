@@ -1,6 +1,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const fs = require('fs-extra');
+const http = require('http');
 
 // Load environment variables
 try {
@@ -28,6 +29,36 @@ try {
   process.exit(1);
 }
 
+// Waits for the application server to be responsive.
+async function waitForApp(url, timeout = 60000) {
+  console.log(`Waiting for app to be ready at ${url}...`);
+  const start = Date.now();
+  while (true) {
+      try {
+          await new Promise((resolve, reject) => {
+              const req = http.get(url, (res) => {
+                  console.log(`  ... app responded with status ${res.statusCode}`);
+                  res.resume(); // Consume response data
+                  resolve();
+              });
+              req.on('error', (err) => reject(err));
+              req.setTimeout(1000, () => { // 1-second timeout for the request
+                  req.destroy();
+                  reject(new Error('Request timed out'));
+              });
+          });
+          console.log('✅ App is ready!');
+          return;
+      } catch (error) {
+          if (Date.now() - start > timeout) {
+              console.error(`Timeout waiting for app. Last error: ${error.message}`);
+              throw new Error(`App at ${url} was not ready within ${timeout / 1000}s.`);
+          }
+          await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second before retrying
+      }
+  }
+}
+
 class TestRunner {
   constructor() {
     this.browser = null;
@@ -44,15 +75,20 @@ class TestRunner {
 
   async initialize() {
     try {
+      // Wait for the app to be responsive before doing anything else.
+      await waitForApp(process.env.APP_URL, 60000); // Wait for up to 60 seconds.
+
       console.log('Initializing browser...');
       const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
       if (executablePath) {
-        console.log(`Using executable path from Nix: ${executablePath}`);
+        console.log(`Using Chromium from PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: ${executablePath}`);
+      } else {
+        console.log('Using Playwright default Chromium executable');
       }
 
       this.browser = await chromium.launch({ 
         headless: true,
-        executablePath: executablePath,
+        executablePath: executablePath || undefined,
         timeout: 30000
       });
       this.page = await this.browser.newPage();

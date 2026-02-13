@@ -12,11 +12,6 @@
     pkgs.playwright-driver  # Provides browsers, driver, and all system dependencies
   ];
 
-  env = {
-    # Configure Playwright to use the browsers provided by Nix.
-    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver}/share/playwright";
-  };
-
   idx = {
     extensions = [
       "google.gemini-cli-vscode-ide-companion"

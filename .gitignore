@@ -1,0 +1,7 @@
+tetst
+*credentials*.json
+*oauth*.json
+TEST.json
+firebase-service-account.json
+.env
+.env.*
