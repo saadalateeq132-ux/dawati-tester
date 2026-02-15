@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  dawati-tester:
+    image: mcr.microsoft.com/playwright:v1.40.0-focal
+    working_dir: /app
+    volumes:
+      - ./dawati-tester/dawati-tester:/app
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    command: npm run test
+    networks:
+      - dawati-net
+
+networks:
+  dawati-net:
+    driver: bridge
