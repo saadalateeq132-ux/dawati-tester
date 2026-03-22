@@ -117,14 +117,19 @@ export async function testPhoneAuth(): Promise<AuthTestResult> {
     // Step 3.5: Check terms & conditions checkbox (CRITICAL FIX)
     log.info('Looking for terms checkbox...');
     const termsCheckboxSelectors = [
-      'input[type="checkbox"]',
       '[data-testid="terms-checkbox"]',
+      '[data-testid="terms"]',
       'input[name="terms"]',
       'input[name="acceptTerms"]',
       'input[name="agree"]',
+      'input[type="checkbox"]',
       '[role="checkbox"]',
-      'label:has-text("terms") input',
-      'label:has-text("agree") input',
+      'label:has-text("terms")',
+      'label:has-text("agree")',
+      'label:has-text("الشروط")',
+      'label:has-text("أوافق")',
+      'text=I agree',
+      'text=أوافق على الشروط',
     ];
 
     let termsChecked = false;
@@ -132,13 +137,23 @@ export async function testPhoneAuth(): Promise<AuthTestResult> {
       try {
         const checkbox = page.locator(selector).first();
         if (await checkbox.isVisible({ timeout: 2000 })) {
-          // Check if already checked
-          const isChecked = await checkbox.isChecked().catch(() => false);
-          if (!isChecked) {
-            await checkbox.click();
-            log.info(`Checked terms checkbox: ${selector}`);
+          const tagName = await checkbox.evaluate(el => el.tagName.toLowerCase());
+          const type = await checkbox.getAttribute('type');
+          const role = await checkbox.getAttribute('role');
+
+          if ((tagName === 'input' && type === 'checkbox') || role === 'checkbox') {
+            // It's a checkbox input or has checkbox role
+            const isChecked = await checkbox.isChecked().catch(() => false);
+            if (!isChecked) {
+              await checkbox.click({ force: true });
+              log.info(`Checked terms checkbox: ${selector}`);
+            } else {
+              log.info(`Terms checkbox already checked: ${selector}`);
+            }
           } else {
-            log.info(`Terms checkbox already checked: ${selector}`);
+            // It might be a label or a text wrapper, clicking it should toggle the checkbox
+            await checkbox.click({ force: true });
+            log.info(`Clicked terms element (label/text): ${selector}`);
           }
           termsChecked = true;
           break;

@@ -611,10 +611,23 @@ async function findAndCheck(
     try {
       const checkbox = page.locator(selector).first();
       if (await checkbox.isVisible({ timeout: 2000 })) {
-        const isChecked = await checkbox.isChecked().catch(() => false);
-        if (!isChecked) {
-          await checkbox.click();
-          log.info(`Checked ${description}`);
+        const tagName = await checkbox.evaluate(el => el.tagName.toLowerCase());
+        const type = await checkbox.getAttribute('type');
+        const role = await checkbox.getAttribute('role');
+
+        if ((tagName === 'input' && type === 'checkbox') || role === 'checkbox') {
+          // It's a checkbox input or has checkbox role
+          const isChecked = await checkbox.isChecked().catch(() => false);
+          if (!isChecked) {
+            await checkbox.click({ force: true });
+            log.info(`Checked ${description}: ${selector}`);
+          } else {
+            log.info(`${description} already checked: ${selector}`);
+          }
+        } else {
+          // It might be a label or a text wrapper, clicking it should toggle the checkbox
+          await checkbox.click({ force: true });
+          log.info(`Clicked ${description} element (label/text): ${selector}`);
         }
         return true;
       }
